@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from statusline import render
+from statusline import render, usable_window
 
 
 def stamp(seconds):
@@ -106,6 +106,28 @@ class StatuslineTests(unittest.TestCase):
             self.assertEqual(len(visible), 75)  # escape codes do not shift the alignment
         self.data["context_window"] = {"used_percentage": 100.0, "context_window_size": 200000}
         self.assertIn("\033[38;5;208m100.0%/200k", self.metrics())
+
+    def test_real_tokens_count_when_percent_and_window_size_do_not_match(self):
+        # seen in Claude Code 2.1.353: percent of the 400k auto-compact window, size of the model
+        for cached, percent, text, color in (
+                (126434, 33, "130k/400k", None), (195947, 50, "200k/400k", None),
+                (195948, 50, "200k/400k", "\033[38;5;208m"), (245948, 62, "250k/400k", "\033[31m")):
+            self.data["context_window"] = {
+                "context_window_size": 1000000, "used_percentage": percent,
+                "current_usage": {"input_tokens": 2, "output_tokens": 16,
+                                  "cache_creation_input_tokens": 4050, "cache_read_input_tokens": cached}}
+            line = self.metrics(width=80)
+            self.assertIn(f"  {color}{text}\033[0m  " if color else f"  {text}  ", line)
+            self.assertEqual("\033[" in line, color is not None)
+
+    def test_window_is_the_one_the_percentage_refers_to(self):
+        for tokens, window, size in ((48_000, 400_000, 1_000_000), (115_158, 400_000, 1_000_000),
+                                     (366_000, 400_000, 1_000_000), (60_000, 1_000_000, 1_000_000),
+                                     (240_000, 1_000_000, 1_000_000), (90_000, 200_000, 200_000),
+                                     (90_000, 500_000, 1_000_000), (120_000, 350_000, 1_000_000)):
+            self.assertEqual(usable_window(tokens, round(tokens * 100 / window), size), window)
+        self.assertIsNone(usable_window(1000, 0, 1_000_000))
+        self.assertIsNone(usable_window(1000, None, None))
 
 
 if __name__ == "__main__":

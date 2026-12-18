@@ -10,12 +10,14 @@ Python 3.9+ standard library only (macOS: `/usr/bin/python3`, Windows: `py -3`);
 
 ```text
 ~/Code/my-project (main)
-~92.3 tok/s  41.2%/1M  Ø ~104.2 tok/s                         Opus 5.5 · high
+~92.3 tok/s  165k/400k  Ø ~104.2 tok/s                         Opus 5.5 · high
 ```
 
-Left: rate of the last finished answer, context used / window size, chat average. The context turns **orange from 200,000 used tokens** and **red from 250,000** (absolute tokens = percent × window size, so the same for 200k and 1M windows) as a reminder to start a fresh session. Thresholds: `WARN_TOKENS` / `ALERT_TOKENS` in `statusline.py`. Right: model name and effort level from Claude Code's status line JSON (`model.display_name`, `effort.level`); without an effort field only the name.
+Left: rate of the last finished answer, context used / usable window in tokens, chat average. The context turns **orange from 200,000 used tokens** and **red from 250,000** (the real token count from `context_window.current_usage`) as a reminder to start a fresh session. Thresholds: `WARN_TOKENS` / `ALERT_TOKENS` in `statusline.py`. Right: model name and effort level from Claude Code's status line JSON (`model.display_name`, `effort.level`); without an effort field only the name.
 
 ## Measurement and limits
+
+**Which window is shown.** Models such as Opus 5.5 have a 1M context window, but Claude Code by default [compacts near 400k](https://code.claude.com/docs/en/model-config#context-window-and-auto-compaction) (at about 367k). Since v2.1.336 `used_percentage` refers to that auto-compact window while `context_window_size` is still the 1M of the model, so multiplying them overstates the usage 2.5 times. The status line shows the window the percentage refers to, derived from token count and percentage: `165k/400k`, or `165k/1M` after `/autocompact 1M`. Only without a token count it falls back to `percent/size`.
 
 **No live value while streaming.** Claude Code does not pass stream tokens to the status line; the transcript only gets an entry per finished answer block. The left value is therefore the rate of the last answer once it is written.
 
@@ -27,6 +29,6 @@ The script reads the local transcript only to count tokens and sends nothing. It
 
 ## Tests and removal
 
-`cd statusline && python3 -m unittest -v test_statusline.py` — seven tests with artificial data (colour thresholds and unchanged alignment, layout and weighted average, alignment and narrow fallback, partial lines, missing data, truncated transcript, path with branch and model without effort).
+`cd statusline && python3 -m unittest -v test_statusline.py` — nine tests with artificial data (real token count, usable window, colour thresholds and unchanged alignment, layout and weighted average, alignment and narrow fallback, partial lines, missing data, truncated transcript, path with branch and model without effort).
 
 Remove it with `install.py --statusline --uninstall`, or delete the `statusLine` entry from `~/.claude/settings.json`. The status line belongs to Claude Code, not to the terminal: it looks the same in Warp, Terminal.app, Windows Terminal and the PyCharm or VS Code terminal.

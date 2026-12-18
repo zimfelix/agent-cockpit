@@ -13,7 +13,7 @@ Pi: see [Sound](#1--sound) for its extension. Nothing is sent anywhere; no extra
 
 ```text
 ~/Code/my-project (main)
-~92.3 tok/s  41.2%/1M  Ø ~104.2 tok/s                         Opus 5.5 · medium
+~92.3 tok/s  165k/400k  Ø ~104.2 tok/s                         Opus 5.5 · medium
 ```
 
 ## Quick install (for agents)

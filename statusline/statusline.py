@@ -17,6 +17,8 @@ RIGHT_MARGIN = 5
 # Restart reminder: context turns orange/red at these absolute token counts.
 WARN_TOKENS = 200_000
 ALERT_TOKENS = 250_000
+# Default auto-compact window of Claude Code on models with a 1M context window.
+AUTO_WINDOW = 400_000
 ORANGE = "\033[38;5;208m"
 RED = "\033[31m"
 RESET = "\033[0m"
@@ -39,9 +41,42 @@ def compact_tokens(value):
     return f"{value:g}"
 
 
+def used_tokens(context):
+    """Tokens in the context after the last answer, or None if Claude Code did not send them."""
+    usage = context.get("current_usage")
+    if not isinstance(usage, dict):
+        return None
+    keys = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
+    return sum(positive_number(usage.get(key)) or 0 for key in keys) or None
+
+
+def usable_window(tokens, percent, size):
+    """Window the percentage refers to: the auto-compact window, or the model's if that is off.
+
+    Claude Code sends only the rounded percentage and the size of the model (1M), so the window
+    is the known one, otherwise the roundest one, that fits both numbers.
+    """
+    if not percent:
+        return None
+    low, high = tokens * 100 / (percent + 1), tokens * 100 / max(percent - 1, 0.1)
+    for known in (size, AUTO_WINDOW):
+        if known and low <= known <= high:
+            return known
+    exact = tokens * 100 / percent
+    for step in (100_000, 50_000, 10_000):
+        rounded = round(exact / step) * step
+        if rounded and low <= rounded <= high:
+            return rounded
+    return round(exact / 1000) * 1000
+
+
 def context_text(data):
     context = data.get("context_window") or {}
     percent = positive_number(context.get("used_percentage"))
+    tokens = used_tokens(context)
+    if tokens is not None:
+        window = usable_window(tokens, percent, positive_number(context.get("context_window_size")))
+        return f"{tokens / 1000:.0f}k/{compact_tokens(window)}"
     used = "?" if percent is None else f"{percent:.1f}%"
     return f"{used}/{compact_tokens(context.get('context_window_size'))}"
 
@@ -50,9 +85,11 @@ def context_color(data):
     context = data.get("context_window") or {}
     percent = positive_number(context.get("used_percentage"))
     size = positive_number(context.get("context_window_size"))
-    if percent is None or not size:
-        return None
-    used = percent * size / 100
+    used = used_tokens(context)
+    if used is None:
+        if percent is None or not size:
+            return None
+        used = percent * size / 100
     return RED if used >= ALERT_TOKENS else ORANGE if used >= WARN_TOKENS else None
 
 
