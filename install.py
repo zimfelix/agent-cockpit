@@ -5,6 +5,7 @@ Features (pick any):
   sound       sound when Claude finishes or asks a question (+ tab dot on macOS)
   statusline  status line: path (branch), tok/s, context usage, model · effort
   style       output style "Strukturiert" (skimmable German answers)
+  context     context guard: Claude recommends, from 250k tokens writes, a handoff
 
 Only touches its own entries in ~/.claude/settings.json and writes a backup first.
 Python 3.9+, standard library only, macOS and Windows.
@@ -26,8 +27,10 @@ FEATURES = {
     "sound": "Sound when Claude finishes or asks a question (+ tab dot on macOS)",
     "statusline": "Status line: path (branch), tok/s, context usage, model · effort",
     "style": "Output style 'Strukturiert': skimmable German answers",
+    "context": "Context guard: Claude offers a handoff from 200k tokens, writes it from 250k",
 }
 HOOK_SCRIPT = "claude-notify.sh"
+GUARD_SCRIPT = "context_guard.py"
 STATUSLINE_MARK = "statusline/statusline.py"
 STYLE_SOURCE = REPO / "output-style" / "strukturiert.md"
 STYLE_NAME = "Strukturiert"
@@ -54,13 +57,14 @@ def hook_entries(os_name):
     return entries
 
 
-def remove_sound(settings):
+def remove_hooks(settings, script):
+    """Drop every hook whose command runs `script`; empty groups and events go too."""
     hooks = settings.get("hooks")
     if isinstance(hooks, dict):
         for event in list(hooks):
             groups = []
             for group in hooks[event] if isinstance(hooks[event], list) else []:
-                inner = [h for h in group.get("hooks", []) if HOOK_SCRIPT not in str(h.get("command", ""))]
+                inner = [h for h in group.get("hooks", []) if script not in str(h.get("command", ""))]
                 if inner:
                     groups.append({**group, "hooks": inner})
             if groups:
@@ -69,6 +73,10 @@ def remove_sound(settings):
                 del hooks[event]
         if not hooks:
             del settings["hooks"]
+
+
+def remove_sound(settings):
+    remove_hooks(settings, HOOK_SCRIPT)
     env = settings.get("env")
     if isinstance(env, dict) and env.get(TITLE_ENV) == "1":
         del env[TITLE_ENV]
@@ -106,6 +114,14 @@ def add_statusline(settings):
 def remove_statusline(settings):
     if STATUSLINE_MARK in str((settings.get("statusLine") or {}).get("command", "")):
         del settings["statusLine"]
+
+
+def add_context(settings):
+    """Synchronous on purpose: Claude only sees the advice if the hook finishes before the turn."""
+    remove_hooks(settings, GUARD_SCRIPT)
+    command = f'"{python_command()}" "{posix(REPO / "hooks" / GUARD_SCRIPT)}"'
+    hook = {"type": "command", "command": command, "timeout": 5}
+    settings.setdefault("hooks", {}).setdefault("UserPromptSubmit", []).append({"hooks": [hook]})
 
 
 def style_target(claude_dir):
@@ -159,7 +175,7 @@ def choose(args):
     if chosen:
         return chosen
     if not sys.stdin.isatty():
-        sys.exit("No feature chosen. Use --all or any of --sound --statusline --style.")
+        sys.exit("No feature chosen. Use --all or any of --sound --statusline --style --context.")
     verb = "Remove" if args.uninstall else "Install"
     return [name for name, text in FEATURES.items() if ask(f"{verb} {name}? {text}")]
 
@@ -168,7 +184,7 @@ def run(argv=None, os_name=None, log=print):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name, text in FEATURES.items():
         parser.add_argument(f"--{name}", action="store_true", help=text)
-    parser.add_argument("--all", action="store_true", help="all three features")
+    parser.add_argument("--all", action="store_true", help="all features")
     parser.add_argument("--uninstall", action="store_true", help="remove the chosen features")
     parser.add_argument("--claude-dir", type=Path,
                         default=Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"),
@@ -195,12 +211,16 @@ def run(argv=None, os_name=None, log=print):
                 remove_sound(settings)
             elif name == "statusline":
                 remove_statusline(settings)
+            elif name == "context":
+                remove_hooks(settings, GUARD_SCRIPT)
             else:
                 remove_style(settings, claude_dir)
         elif name == "sound":
             add_sound(settings, os_name)
         elif name == "statusline":
             add_statusline(settings)
+        elif name == "context":
+            add_context(settings)
         else:
             add_style(settings, claude_dir, log)
 

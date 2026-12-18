@@ -75,6 +75,21 @@ class InstallerTests(unittest.TestCase):
         self.run_installer("--style", "--uninstall")
         self.assertEqual(target.read_text(), "edited again")
 
+    def test_context_guard_is_one_synchronous_hook_next_to_the_sound_hooks(self):
+        self.run_installer("--sound")
+        self.run_installer("--context")
+        self.run_installer("--context")  # idempotent
+        settings = self.load()
+        groups = settings["hooks"]["UserPromptSubmit"]
+        guards = [h for g in groups for h in g["hooks"] if install.GUARD_SCRIPT in h["command"]]
+        self.assertEqual(len(guards), 1)
+        self.assertNotIn("async", guards[0])
+        self.assertTrue(any(install.HOOK_SCRIPT in c for c in self.commands(settings, "UserPromptSubmit")))
+        self.run_installer("--context", "--uninstall")
+        commands = self.commands(self.load(), "UserPromptSubmit")
+        self.assertFalse(any(install.GUARD_SCRIPT in c for c in commands))
+        self.assertTrue(any(install.HOOK_SCRIPT in c for c in commands))  # sound stays
+
     def test_invalid_json_is_never_overwritten(self):
         self.settings.write_text("{ broken")
         with self.assertRaises(SystemExit):
