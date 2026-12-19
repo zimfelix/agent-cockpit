@@ -13,7 +13,7 @@ Python 3.9+ standard library only (macOS: `/usr/bin/python3`, Windows: `py -3`);
 ~92.3 tok/s  165k/400k  Ø ~104.2 tok/s                         Opus 5.5 · high
 ```
 
-Left: rate of the last finished answer, context used / usable window in tokens, chat average. The context turns **orange from 200,000 used tokens** and **red from 250,000** (the real token count from `context_window.current_usage`) as a reminder to start a fresh session. Thresholds: `WARN_TOKENS` / `ALERT_TOKENS` in `statusline.py`. Right: model name and effort level from Claude Code's status line JSON (`model.display_name`, `effort.level`); without an effort field only the name.
+Left: rate of the last finished answer, context used / usable window in tokens, chat average. The context turns **orange from 50 %** and **red from 62.5 % of the usable window** (the real token count from `context_window.current_usage`; with the default 400k window 200k / 250k, with a 1M window 500k / 625k) as a reminder to start a fresh session. Red is the limit of the [context-handoff](https://github.com/zimfelix/context-handoff) guard. Shares: `WARN_SHARE` / `ALERT_SHARE` in `statusline.py`. Right: model name and effort level from Claude Code's status line JSON (`model.display_name`, `effort.level`); without an effort field only the name.
 
 ## Measurement and limits
 

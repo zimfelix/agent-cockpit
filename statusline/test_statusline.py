@@ -92,9 +92,9 @@ class StatuslineTests(unittest.TestCase):
         self.assertEqual(lines[0], f"{repo / 'sub'} (main)")
         self.assertTrue(lines[1].endswith("  Opus 5.5"))
 
-    def test_large_windows_stay_at_200k_and_250k(self):
+    def test_1m_window_colours_at_its_own_share_not_at_250k(self):
         self.data["context_window"] = {"context_window_size": 1000000}
-        for percent, color in ((19.9, None), (20.0, "\033[38;5;208m"), (24.9, "\033[38;5;208m"), (25.0, "\033[31m")):
+        for percent, color in ((49.9, None), (50.0, "\033[38;5;208m"), (62.4, "\033[38;5;208m"), (62.5, "\033[31m")):
             self.data["context_window"]["used_percentage"] = percent
             line = self.metrics(width=80)
             text = f"{percent:.1f}%/1M"

@@ -15,9 +15,7 @@ STATE_VERSION = 2
 # terminal edge (observed in PyCharm); one extra column keeps the effort level from being cut.
 RIGHT_MARGIN = 5
 # Restart reminder: red at the limit of the handoff guard in https://github.com/zimfelix/context-handoff
-# (guard.json: 62.5 % of the window, max 250k); orange from 50 % (max 200k) is a colour-only hint.
-WARN_TOKENS = 200_000
-ALERT_TOKENS = 250_000
+# (guard.json: 62.5 % of the window, no cap); orange from 50 % is a colour-only hint.
 WARN_SHARE = 0.5
 ALERT_SHARE = 0.625
 # Default auto-compact window of Claude Code on models with a 1M context window.
@@ -100,9 +98,8 @@ def context_color(data):
 
 
 def limits(window):
-    if not window:
-        return WARN_TOKENS, ALERT_TOKENS
-    return min(WARN_TOKENS, window * WARN_SHARE), min(ALERT_TOKENS, window * ALERT_SHARE)
+    window = window or AUTO_WINDOW
+    return window * WARN_SHARE, window * ALERT_SHARE
 
 
 def parse_time(value):
