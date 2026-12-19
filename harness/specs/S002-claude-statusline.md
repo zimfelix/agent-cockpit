@@ -2,7 +2,7 @@
 
 - **State:** Modified
 - **Ziel und Nutzer:** Eine Person, die Claude Code im Terminal (PyCharm, Terminal.app, Warp) nutzt, soll Durchsatz und Kontextnutzung auf einen Blick sehen und rechtzeitig erinnert werden, eine zu volle Session neu zu starten.
-- **Beschreibung:** Die Statusline zeigt Pfad (mit Branch), tok/s der letzten Antwort, belegte Kontext-Tokens / nutzbares Fenster (z. B. `130k/400k`), gewichteten Chat-Durchschnitt sowie Modell · Effort. Ab 50 % des Fensters (höchstens 200.000 Tokens) erscheint die Kontextangabe orange, ab 62,5 % (höchstens 250.000) rot; dieselbe Regel wie der Guard in `zimfelix/context-handoff` (`guard.json`), seit 2026-12-19.
+- **Beschreibung:** Die Statusline zeigt Pfad (mit Branch), tok/s der letzten Antwort, belegte Kontext-Tokens / nutzbares Fenster (z. B. `130k/400k`), gewichteten Chat-Durchschnitt sowie Modell · Effort. Ab 50 % des Fensters (höchstens 200.000 Tokens) erscheint die Kontextangabe orange, ab 62,5 % (höchstens 250.000) rot; Rot ist die Grenze des Guards in `zimfelix/context-handoff` (`guard.json`), Orange nur ein Farbhinweis der Statusline ohne Guard-Meldung (seit 2026-12-19).
 - **Nicht im Umfang:** Pi-Footer (`~/.pi/agent/local/pi-tps-live-minimal`, separates lokales Paket), Live-Streaming-Rate, automatisches Neustarten oder Kompaktieren.
 
 ## Akzeptanzkriterien

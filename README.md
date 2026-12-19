@@ -21,12 +21,12 @@ Dots are macOS only; the sound also works on Windows.
 | Context | What to do |
 |---|---|
 | Normal, below 50 % of the window | Keep going. |
-| 🟠 Orange, from 50 % (max 200k) | Finish the current task. Claude offers a handoff, a summary to paste into a new chat. |
-| 🔴 Red, from 62.5 % (max 250k) | Start a new chat. Claude writes the handoff before it begins new work. |
+| 🟠 Orange, from 50 % (max 200k) | Finish the current task soon. Only the colour changes, Claude says nothing yet. |
+| 🔴 Red, from 62.5 % (max 250k) | Start a new chat. Claude writes the handoff, a summary to paste into a new chat, before it begins new work. |
 
 **Note:** the second number (here `400k`) is the window and adapts to the model you selected. With the default 400k window the colours change at 200k and 250k; larger windows stay there, smaller ones change earlier.
 
-`tok/s` is the speed of the last answer, `Ø` the average of the chat. The handoff and these limits come from [context-handoff](https://github.com/zimfelix/context-handoff); the colours follow its rule.
+`tok/s` is the speed of the last answer, `Ø` the average of the chat. The handoff comes from [context-handoff](https://github.com/zimfelix/context-handoff); red is its limit, orange an earlier hint of the status line only.
 
 ### 🎓 Can I learn from the answers?
 
@@ -114,7 +114,7 @@ Build against an installed PyCharm 2026.2 (build `262.*`) and its bundled JDK wi
 
 ## Context guard (moved)
 
-The context guard and the `handoff` skill now live in their own repository, for Claude Code and Pi: **[context-handoff](https://github.com/zimfelix/context-handoff)**. Its limits are the source for the status line colours: 50 % / 62.5 % of the window, capped at 200k / 250k. See [When does it trigger?](https://github.com/zimfelix/context-handoff#when-does-it-trigger)
+The context guard and the `handoff` skill now live in their own repository, for Claude Code and Pi: **[context-handoff](https://github.com/zimfelix/context-handoff)**. Its limit (62.5 % of the window, max 250k) is where the status line turns red; see [When does it trigger?](https://github.com/zimfelix/context-handoff#when-does-it-trigger). Orange before that is only a colour, the guard stays silent.
 
 Installed it from here before? Run the installer once with any feature (e.g. `--statusline`); it removes the old hook entry. Until then the old path is a no-op placeholder, so nothing is blocked.
 

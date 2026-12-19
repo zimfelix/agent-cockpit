@@ -14,8 +14,8 @@ STATE_VERSION = 2
 # Claude Code renders the status line indented and cuts it with "…" about 4 columns before the
 # terminal edge (observed in PyCharm); one extra column keeps the effort level from being cut.
 RIGHT_MARGIN = 5
-# Restart reminder: same rule as the handoff guard in https://github.com/zimfelix/context-handoff
-# (guard.json): orange from 50 %, red from 62.5 % of the window, capped at 200k / 250k tokens.
+# Restart reminder: red at the limit of the handoff guard in https://github.com/zimfelix/context-handoff
+# (guard.json: 62.5 % of the window, max 250k); orange from 50 % (max 200k) is a colour-only hint.
 WARN_TOKENS = 200_000
 ALERT_TOKENS = 250_000
 WARN_SHARE = 0.5
