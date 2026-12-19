@@ -5,7 +5,9 @@ Features (pick any):
   sound       sound when Claude finishes or asks a question (+ tab dot on macOS)
   statusline  status line: path (branch), tok/s, context usage, model · effort
   style       output style "Strukturiert" (skimmable German answers)
-  context     context guard: Claude recommends, from 250k tokens writes, a handoff
+
+The context guard moved to https://github.com/zimfelix/context-handoff; every run removes
+the old guard hook of this repository.
 
 Only touches its own entries in ~/.claude/settings.json and writes a backup first.
 Python 3.9+, standard library only, macOS and Windows.
@@ -27,10 +29,9 @@ FEATURES = {
     "sound": "Sound when Claude finishes or asks a question (+ tab dot on macOS)",
     "statusline": "Status line: path (branch), tok/s, context usage, model · effort",
     "style": "Output style 'Strukturiert': skimmable German answers",
-    "context": "Context guard: Claude offers a handoff from 200k tokens, writes it from 250k",
 }
 HOOK_SCRIPT = "claude-notify.sh"
-GUARD_SCRIPT = "context_guard.py"
+LEGACY_GUARD = Path(__file__).resolve().parent.as_posix() + "/hooks/context_guard.py"  # moved to context-handoff
 STATUSLINE_MARK = "statusline/statusline.py"
 STYLE_SOURCE = REPO / "output-style" / "strukturiert.md"
 STYLE_NAME = "Strukturiert"
@@ -116,14 +117,6 @@ def remove_statusline(settings):
         del settings["statusLine"]
 
 
-def add_context(settings):
-    """Synchronous on purpose: Claude only sees the advice if the hook finishes before the turn."""
-    remove_hooks(settings, GUARD_SCRIPT)
-    command = f'"{python_command()}" "{posix(REPO / "hooks" / GUARD_SCRIPT)}"'
-    hook = {"type": "command", "command": command, "timeout": 5}
-    settings.setdefault("hooks", {}).setdefault("UserPromptSubmit", []).append({"hooks": [hook]})
-
-
 def style_target(claude_dir):
     return claude_dir / "output-styles" / STYLE_SOURCE.name
 
@@ -175,7 +168,7 @@ def choose(args):
     if chosen:
         return chosen
     if not sys.stdin.isatty():
-        sys.exit("No feature chosen. Use --all or any of --sound --statusline --style --context.")
+        sys.exit("No feature chosen. Use --all or any of --sound --statusline --style.")
     verb = "Remove" if args.uninstall else "Install"
     return [name for name, text in FEATURES.items() if ask(f"{verb} {name}? {text}")]
 
@@ -205,22 +198,19 @@ def run(argv=None, os_name=None, log=print):
     claude_dir = args.claude_dir
     path = claude_dir / "settings.json"
     settings = load_settings(path)
+    remove_hooks(settings, LEGACY_GUARD)  # only this repo's old guard, never context-handoff's
     for name in chosen:
         if args.uninstall:
             if name == "sound":
                 remove_sound(settings)
             elif name == "statusline":
                 remove_statusline(settings)
-            elif name == "context":
-                remove_hooks(settings, GUARD_SCRIPT)
             else:
                 remove_style(settings, claude_dir)
         elif name == "sound":
             add_sound(settings, os_name)
         elif name == "statusline":
             add_statusline(settings)
-        elif name == "context":
-            add_context(settings)
         else:
             add_style(settings, claude_dir, log)
 

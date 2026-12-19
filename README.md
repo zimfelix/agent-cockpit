@@ -26,7 +26,7 @@ Dots are macOS only; the sound also works on Windows.
 
 **Note:** the second number (here `400k`) adapts to the model you selected. The colour limits stay at 200k and 250k.
 
-`tok/s` is the speed of the last answer, `Ø` the average of the chat. The handoff comes from the [context guard](#4--context-guard).
+`tok/s` is the speed of the last answer, `Ø` the average of the chat. The handoff comes from [context-handoff](https://github.com/zimfelix/context-handoff).
 
 ### 🎓 Can I learn from the answers?
 
@@ -43,14 +43,13 @@ The answer template ("Strukturiert", for Claude Code, answers in German) puts th
 
 ## Features
 
-Small, independent add-ons for coding agents in the terminal. Pick any of the four:
+Small, independent add-ons for coding agents in the terminal. Pick any of the three:
 
 | # | Feature | Agent | What you get | macOS | Windows |
 |---|---|---|---|---|---|
 | 1 | **Sound** | Claude Code, Pi | A short sound when the agent finishes or asks you something. On macOS also a ⚪/🟡 dot in the terminal-tab title (working / done). | ✅ sound + tab dot | ✅ sound only |
 | 2 | **Status line** | Claude Code only | `~/project (main)` · tok/s · context usage (orange from 200k, red from 250k tokens) · `Opus 5.5 · medium` | ✅ | ✅ |
 | 3 | **Output style** | Claude Code only | "Strukturiert": skimmable German answers with result-first reports, 🔺 terms, 🎯 corrections, 🔀 trade-offs, diagrams instead of walls of text. | ✅ | ✅ |
-| 4 | **Context guard** | Claude Code only | From 200k context tokens Claude offers a handoff to a fresh chat at the end of its answer; from 250k it writes the handoff before starting new work (unless you decide to continue). Needs a `handoff` skill. | ✅ | ✅ |
 
 Pi: see [Sound](#1--sound) for its extension. Nothing is sent anywhere; no extra model requests.
 
@@ -70,14 +69,14 @@ Follow the "Steps for the agent" section in its README.
 
 ### Steps for the agent
 
-1. **Ask the user** which features to install: `sound`, `statusline`, `style`, `context` (or all four). Describe them with the table above.
+1. **Ask the user** which features to install: `sound`, `statusline`, `style` (or all three). Describe them with the table above.
 2. **Clone** the repository to a permanent folder — the settings point to it, so do not use a temp folder:
    - macOS: `git clone https://github.com/zimfelix/agent-cockpit ~/agent-cockpit`
    - Windows: `git clone https://github.com/zimfelix/agent-cockpit "$env:USERPROFILE\agent-cockpit"`
 3. **Check requirements:**
    - Python 3.9+: macOS `/usr/bin/python3 --version` (ships with the Xcode command line tools); Windows `py -3 --version`. If missing on Windows, ask the user before running `winget install -e --id Python.Python.3.12`.
    - Windows + sound: [Git for Windows](https://git-scm.com/download/win) (Claude Code runs hooks in Git Bash), check with `bash --version`.
-4. **Run the installer** from the repository folder with the chosen flags (`--all`, or any of `--sound --statusline --style --context`):
+4. **Run the installer** from the repository folder with the chosen flags (`--all`, or any of `--sound --statusline --style`):
    - macOS: `/usr/bin/python3 install.py --all`
    - Windows: `py -3 install.py --all`
 
@@ -113,9 +112,11 @@ Build against an installed PyCharm 2026.2 (build `262.*`) and its bundled JDK wi
 
 `output-style/strukturiert.md` is a Claude Code [output style](https://docs.claude.com/en/docs/claude-code/output-styles) written in German for the repository author's way of working. The installer copies it to `~/.claude/output-styles/` and sets `"outputStyle": "Strukturiert"`. Switch styles any time with `/output-style`. Edit your copy freely: reinstalling backs it up first, uninstalling leaves an edited copy in place.
 
-## 4 · Context guard
+## Context guard (moved)
 
-`hooks/context_guard.py`, Python standard library only, runs synchronously on every prompt (`UserPromptSubmit`, about 0.15 s on large transcripts, no model call). It reads only the `usage` numbers of the last answer from the transcript (a compaction resets them) and passes Claude an instruction plus the transcript path, so the handoff can name it as a fallback source. Same thresholds as the status line (`WARN_TOKENS` / `ALERT_TOKENS`). The handoff itself comes from a `handoff` skill, e.g. the one in [agentic-harness-v6](https://github.com/zimfelix/agentic-harness-v6) (`harness/.agents/skills/handoff`).
+The context guard and the `handoff` skill now live in their own repository, for Claude Code and Pi: **[context-handoff](https://github.com/zimfelix/context-handoff)**. It uses the same 200k / 250k limits as the status line colours.
+
+Installed it from here before? Run the installer once with any feature (e.g. `--statusline`); it removes the old hook entry. Until then the old path is a no-op placeholder, so nothing is blocked.
 
 ## Manual setup
 
@@ -139,4 +140,4 @@ On Windows keep only `Stop` and `PreToolUse`, prefix the hook commands with `bas
 
 ## Development
 
-`npm install`, `npm test`, `npm run typecheck` (Pi extension and status script); `python3 -m unittest -v tests/test_install.py tests/test_context_guard.py` (installer, context guard); `cd statusline && python3 -m unittest -v test_statusline.py`; `sh pycharm-plugin/test.sh` and `sh pycharm-plugin/build.sh` (companion). The installer tests use a temporary config folder and never touch `~/.claude`.
+`npm install`, `npm test`, `npm run typecheck` (Pi extension and status script); `python3 -m unittest -v tests/test_install.py` (installer); `cd statusline && python3 -m unittest -v test_statusline.py`; `sh pycharm-plugin/test.sh` and `sh pycharm-plugin/build.sh` (companion). The installer tests use a temporary config folder and never touch `~/.claude`.

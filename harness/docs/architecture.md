@@ -22,7 +22,7 @@ Pi agent_settled / Claude Stop           → Statuswriter → 🟡 Agent + macOS
                                             Projekttab: learning-sandbox 🟡 2/3 finished · ⚪ 1 running
 ```
 
-Der Titelindikator gilt nur für den interaktiven TUI-Modus. Es werden keine Prompt-, Transcript- oder Modellinformationen benötigt. Ausnahme ist der separate Kontext-Wächter (`hooks/context_guard.py`, S004): Er läuft synchron bei `UserPromptSubmit` und liest aus dem Transcript nur die `usage`-Zahlen der letzten Antwort. Fehler beim Audio oder Setzen des Titels dürfen den Agent-Lauf nicht beeinflussen.
+Der Titelindikator gilt nur für den interaktiven TUI-Modus. Es werden keine Prompt-, Transcript- oder Modellinformationen benötigt. Der frühere Kontext-Wächter (S004) liegt seit 2026-12-19 im Repo `zimfelix/context-handoff`; `hooks/context_guard.py` ist hier nur noch ein leerer Platzhalter, der Installer entfernt den alten Hook-Eintrag. Fehler beim Audio oder Setzen des Titels dürfen den Agent-Lauf nicht beeinflussen.
 
 ## Entscheidungen und offene Punkte
 

@@ -20,7 +20,7 @@ Befehle am Projektroot:
 - `sh pycharm-plugin/test.sh` (Shell→Cache→Java-Integration), `sh pycharm-plugin/build.sh` (Build gegen installiertes PyCharm 262.*, ZIP unter `pycharm-plugin/build/`)
 - `sh -n hooks/agent-status.sh hooks/claude-notify.sh pycharm-plugin/build.sh pycharm-plugin/test.sh`
 - `cd statusline && /usr/bin/python3 -m unittest -v test_statusline.py`
-- `/usr/bin/python3 -m unittest -v tests/test_install.py tests/test_context_guard.py`
+- `/usr/bin/python3 -m unittest -v tests/test_install.py`
 - Persönliche Installation: `pi install "$(pwd)"`; Companion unter `~/Library/Application Support/JetBrains/PyCharm2026.2/plugins/agent-project-status/`
 
 Versionierung: Releases heißen `v<Major>.<Minor>` (Tag `v1.4`, README und Plugin `1.4`); nur `package.json` führt SemVer `1.4.0`. Der frühere Tag `v1.2.3` heißt seit 2026-10-17 `v1.2.1`; der Commit-Betreff `chore(release): 1.2.3` bleibt als veröffentlichte Historie.
