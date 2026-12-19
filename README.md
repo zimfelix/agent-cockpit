@@ -37,31 +37,9 @@ The answer template ("Strukturiert", for Claude Code, answers in German) puts th
 - 🔀 **Alternative:** another way to do it, or the trade-off.
 - **Diagrams and tables** replace long explanations.
 
-**Example** (translated). You ask: *"What is agent-cockpit? Is it an AI that watches my agent?"*
+**Example** (translated):
 
----
-
-**✅ Short answer**
-
-No. It is a set of **small add-ons** that show you what your coding agent is doing. It makes no model requests of its own.
-
-🎯 **Correction:** "an AI that watches" → a set of 🔺 `hooks` (small scripts Claude Code runs at fixed moments). They react to events; they do not think.
-
-```text
-you send a prompt ──▶ ⚪ working ──▶ 🟡 + 🔔 your turn
-                                          │
-                        how full is the 🔺 context window?
-                          │               │              │
-                      below 200k      from 200k      from 250k
-                          ▼               ▼              ▼
-                      keep going     🟠 wrap up     🔴 new chat
-```
-
-🔺 `context window` (everything the agent can see of this chat at once, measured in tokens)
-
-🔀 **Alternative:** you can let Claude Code compact a long chat automatically. That is more convenient, but details get lost; a fresh chat with a handoff keeps what matters.
-
----
+<img src="docs/images/example-answer.png" alt="Example answer to the question whether agent-cockpit is an AI that watches the agent: short answer, a correction, a diagram of the dots and context colours, an explained term and an alternative">
 
 ## Features
 
