@@ -92,7 +92,7 @@ class StatuslineTests(unittest.TestCase):
         self.assertEqual(lines[0], f"{repo / 'sub'} (main)")
         self.assertTrue(lines[1].endswith("  Opus 5.5"))
 
-    def test_context_turns_orange_and_red_at_absolute_token_counts(self):
+    def test_large_windows_stay_at_200k_and_250k(self):
         self.data["context_window"] = {"context_window_size": 1000000}
         for percent, color in ((19.9, None), (20.0, "\033[38;5;208m"), (24.9, "\033[38;5;208m"), (25.0, "\033[31m")):
             self.data["context_window"]["used_percentage"] = percent
@@ -104,8 +104,17 @@ class StatuslineTests(unittest.TestCase):
                 self.assertIn(f"{color}{text}\033[0m", line)
             visible = line.replace(color or "", "").replace("\033[0m", "")
             self.assertEqual(len(visible), 75)  # escape codes do not shift the alignment
-        self.data["context_window"] = {"used_percentage": 100.0, "context_window_size": 200000}
-        self.assertIn("\033[38;5;208m100.0%/200k", self.metrics())
+
+    def test_limits_follow_small_windows_like_context_handoff(self):
+        for percent, color in ((49.9, None), (50.0, "\033[38;5;208m"), (62.4, "\033[38;5;208m"), (62.5, "\033[31m")):
+            self.data["context_window"] = {"used_percentage": percent, "context_window_size": 200000}
+            line = self.metrics(width=80)
+            self.assertEqual("\033[31m" in line, color == "\033[31m")
+            self.assertEqual(color is None, "\033[" not in line)
+        self.data["context_window"] = {
+            "context_window_size": 200000, "used_percentage": 55,
+            "current_usage": {"input_tokens": 110_000, "output_tokens": 0}}
+        self.assertIn("\033[38;5;208m110k/200k", self.metrics())
 
     def test_real_tokens_count_when_percent_and_window_size_do_not_match(self):
         # seen in Claude Code 2.1.353: percent of the 400k auto-compact window, size of the model

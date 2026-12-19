@@ -14,9 +14,12 @@ STATE_VERSION = 2
 # Claude Code renders the status line indented and cuts it with "…" about 4 columns before the
 # terminal edge (observed in PyCharm); one extra column keeps the effort level from being cut.
 RIGHT_MARGIN = 5
-# Restart reminder: context turns orange/red at these absolute token counts.
+# Restart reminder: same rule as the handoff guard in https://github.com/zimfelix/context-handoff
+# (guard.json): orange from 50 %, red from 62.5 % of the window, capped at 200k / 250k tokens.
 WARN_TOKENS = 200_000
 ALERT_TOKENS = 250_000
+WARN_SHARE = 0.5
+ALERT_SHARE = 0.625
 # Default auto-compact window of Claude Code on models with a 1M context window.
 AUTO_WINDOW = 400_000
 ORANGE = "\033[38;5;208m"
@@ -89,8 +92,17 @@ def context_color(data):
     if used is None:
         if percent is None or not size:
             return None
-        used = percent * size / 100
-    return RED if used >= ALERT_TOKENS else ORANGE if used >= WARN_TOKENS else None
+        used, window = percent * size / 100, size
+    else:
+        window = usable_window(used, percent, size) or size
+    warn, alert = limits(window)
+    return RED if used >= alert else ORANGE if used >= warn else None
+
+
+def limits(window):
+    if not window:
+        return WARN_TOKENS, ALERT_TOKENS
+    return min(WARN_TOKENS, window * WARN_SHARE), min(ALERT_TOKENS, window * ALERT_SHARE)
 
 
 def parse_time(value):

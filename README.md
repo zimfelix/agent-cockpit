@@ -20,13 +20,13 @@ Dots are macOS only; the sound also works on Windows.
 
 | Context | What to do |
 |---|---|
-| Normal, below 200k | Keep going. |
-| 🟠 Orange, from 200k | Finish the current task. Claude offers a handoff, a summary to paste into a new chat. |
-| 🔴 Red, from 250k | Start a new chat. Claude writes the handoff before it begins new work. |
+| Normal, below 50 % of the window | Keep going. |
+| 🟠 Orange, from 50 % (max 200k) | Finish the current task. Claude offers a handoff, a summary to paste into a new chat. |
+| 🔴 Red, from 62.5 % (max 250k) | Start a new chat. Claude writes the handoff before it begins new work. |
 
-**Note:** the second number (here `400k`) adapts to the model you selected. The colour limits stay at 200k and 250k.
+**Note:** the second number (here `400k`) is the window and adapts to the model you selected. With the default 400k window the colours change at 200k and 250k; larger windows stay there, smaller ones change earlier.
 
-`tok/s` is the speed of the last answer, `Ø` the average of the chat. The handoff comes from [context-handoff](https://github.com/zimfelix/context-handoff).
+`tok/s` is the speed of the last answer, `Ø` the average of the chat. The handoff and these limits come from [context-handoff](https://github.com/zimfelix/context-handoff); the colours follow its rule.
 
 ### 🎓 Can I learn from the answers?
 
@@ -48,7 +48,7 @@ Small, independent add-ons for coding agents in the terminal. Pick any of the th
 | # | Feature | Agent | What you get | macOS | Windows |
 |---|---|---|---|---|---|
 | 1 | **Sound** | Claude Code, Pi | A short sound when the agent finishes or asks you something. On macOS also a ⚪/🟡 dot in the terminal-tab title (working / done). | ✅ sound + tab dot | ✅ sound only |
-| 2 | **Status line** | Claude Code only | `~/project (main)` · tok/s · context usage (orange from 200k, red from 250k tokens) · `Opus 5.5 · medium` | ✅ | ✅ |
+| 2 | **Status line** | Claude Code only | `~/project (main)` · tok/s · context usage (orange from 50 %, red from 62.5 % of the window, max 200k / 250k) · `Opus 5.5 · medium` | ✅ | ✅ |
 | 3 | **Output style** | Claude Code only | "Strukturiert": skimmable German answers with result-first reports, 🔺 terms, 🎯 corrections, 🔀 trade-offs, diagrams instead of walls of text. | ✅ | ✅ |
 
 Pi: see [Sound](#1--sound) for its extension. Nothing is sent anywhere; no extra model requests.
@@ -114,7 +114,7 @@ Build against an installed PyCharm 2026.2 (build `262.*`) and its bundled JDK wi
 
 ## Context guard (moved)
 
-The context guard and the `handoff` skill now live in their own repository, for Claude Code and Pi: **[context-handoff](https://github.com/zimfelix/context-handoff)**. It uses the same 200k / 250k limits as the status line colours.
+The context guard and the `handoff` skill now live in their own repository, for Claude Code and Pi: **[context-handoff](https://github.com/zimfelix/context-handoff)**. Its limits are the source for the status line colours: 50 % / 62.5 % of the window, capped at 200k / 250k. See [When does it trigger?](https://github.com/zimfelix/context-handoff#when-does-it-trigger)
 
 Installed it from here before? Run the installer once with any feature (e.g. `--statusline`); it removes the old hook entry. Until then the old path is a no-op placeholder, so nothing is blocked.
 

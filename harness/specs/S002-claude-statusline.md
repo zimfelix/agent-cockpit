@@ -2,13 +2,13 @@
 
 - **State:** Modified
 - **Ziel und Nutzer:** Eine Person, die Claude Code im Terminal (PyCharm, Terminal.app, Warp) nutzt, soll Durchsatz und Kontextnutzung auf einen Blick sehen und rechtzeitig erinnert werden, eine zu volle Session neu zu starten.
-- **Beschreibung:** Die Statusline zeigt Pfad (mit Branch), tok/s der letzten Antwort, belegte Kontext-Tokens / nutzbares Fenster (z. B. `130k/400k`), gewichteten Chat-Durchschnitt sowie Modell · Effort. Ab 200.000 belegten Kontext-Tokens erscheint die Kontextangabe orange, ab 250.000 rot.
+- **Beschreibung:** Die Statusline zeigt Pfad (mit Branch), tok/s der letzten Antwort, belegte Kontext-Tokens / nutzbares Fenster (z. B. `130k/400k`), gewichteten Chat-Durchschnitt sowie Modell · Effort. Ab 50 % des Fensters (höchstens 200.000 Tokens) erscheint die Kontextangabe orange, ab 62,5 % (höchstens 250.000) rot; dieselbe Regel wie der Guard in `zimfelix/context-handoff` (`guard.json`), seit 2026-12-19.
 - **Nicht im Umfang:** Pi-Footer (`~/.pi/agent/local/pi-tps-live-minimal`, separates lokales Paket), Live-Streaming-Rate, automatisches Neustarten oder Kompaktieren.
 
 ## Akzeptanzkriterien
 
-- **AK1:** Unter 200.000 belegten Tokens ist die Kontextangabe ungefärbt.
-- **AK2:** Ab 200.000 belegten Tokens ist sie orange, ab 250.000 rot; maßgeblich sind die echten Tokens aus `context_window.current_usage`. Prozent × Fenstergröße gilt nur ersatzweise, wenn sie fehlen: Claude Code bezieht den Prozentwert auf das Auto-Compact-Fenster (400k), meldet als Größe aber das Modellfenster (1M).
+- **AK1:** Unter der Orange-Grenze ist die Kontextangabe ungefärbt.
+- **AK2:** Orange ab min(200.000, 50 % des Fensters), rot ab min(250.000, 62,5 %); Fenster = das, auf das sich der Prozentwert bezieht (`usable_window`), sonst die gemeldete Größe; maßgeblich sind die echten Tokens aus `context_window.current_usage`. Prozent × Fenstergröße gilt nur ersatzweise, wenn sie fehlen: Claude Code bezieht den Prozentwert auf das Auto-Compact-Fenster (400k), meldet als Größe aber das Modellfenster (1M).
 - **AK5:** Hinter den Tokens steht das Fenster, auf das sich der Prozentwert bezieht (Standard 400k, nach `/autocompact 1M` 1M), abgeleitet aus Tokens und Prozentwert.
 - **AK3:** Die Farbcodes verschieben die Rechtsbündigkeit von Modell · Effort nicht.
 - **AK4:** Bestehendes Verhalten (Layout, Durchschnitt, Teilzeilen, fehlende Daten, Kürzung, Branch) bleibt unverändert.
