@@ -14,15 +14,17 @@ Dots are macOS only; the sound also works on Windows.
 
 ### 🧠 Is the chat too long?
 
-<img src="docs/images/status-line.png" width="591" alt="Status line below the prompt with 272k/400k context tokens in red">
+<img src="docs/images/status-line.png" alt="Status line below the prompt with 306k/400k context tokens in red and the model on the right">
 
-`272k/400k` is how full the agent's memory of this chat (the context window) is. Long chats make answers worse, so the number changes colour:
+`306k/400k` is how full the agent's memory of this chat (the context window) is. Long chats make answers worse, so the number changes colour:
 
 | Context | What to do |
 |---|---|
 | Normal, below 200k | Keep going. |
 | 🟠 Orange, from 200k | Finish the current task. Claude offers a handoff, a summary to paste into a new chat. |
 | 🔴 Red, from 250k | Start a new chat. Claude writes the handoff before it begins new work. |
+
+**Note:** the second number (here `400k`) adapts to the model you selected. The colour limits stay at 200k and 250k.
 
 `tok/s` is the speed of the last answer, `Ø` the average of the chat. The handoff comes from the [context guard](#4--context-guard).
 
