@@ -3,7 +3,7 @@
 Feature 2 of this repository, usable without the sound feature. Install it with `install.py --statusline` from the repository root (see the [main README](../README.md)), or add it to `~/.claude/settings.json` yourself:
 
 ```json
-{ "statusLine": { "type": "command", "command": "/usr/bin/python3 /path/to/agent-sound-notifier/statusline/statusline.py" } }
+{ "statusLine": { "type": "command", "command": "/usr/bin/python3 /path/to/agent-cockpit/statusline/statusline.py" } }
 ```
 
 Python 3.9+ standard library only (macOS: `/usr/bin/python3`, Windows: `py -3`); no background service, no extra model requests.

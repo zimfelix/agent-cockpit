@@ -4,7 +4,7 @@ Keep only confirmed decisions and useful continuation context. Fill from the req
 
 ## Goal and boundaries
 
-`agent-sound-notifier` benachrichtigt Nutzer von Coding Agents (Pi als Extension, Claude Code über Hooks), die im PyCharm-Terminal arbeiten: Beim endgültigen Abschluss eines Agent-Laufs spielt ein kurzer Ton, und der Terminal-Tab bekommt einen gelben Punkt im Titel. Ein lokales PyCharm-Companion zeigt den Projektstatus im Fenstertitel, z. B. `learning-sandbox 🟡 2/3 finished · ⚪ 1 running`. Dazu gehören ein Statusline-Addon (Spec S002), ein Installer (Spec S003) und ein Kontext-Wächter, der ab 200k/250k Tokens den Handoff empfehlen bzw. schreiben lässt (Spec S004).
+`agent-cockpit` (bis 12/2026 `agent-sound-notifier`; Cache-Ordner, Pi-Extension-Datei und PyCharm-Plugin behalten den alten Namen) benachrichtigt Nutzer von Coding Agents (Pi als Extension, Claude Code über Hooks), die im PyCharm-Terminal arbeiten: Beim endgültigen Abschluss eines Agent-Laufs spielt ein kurzer Ton, und der Terminal-Tab bekommt einen gelben Punkt im Titel. Ein lokales PyCharm-Companion zeigt den Projektstatus im Fenstertitel, z. B. `learning-sandbox 🟡 2/3 finished · ⚪ 1 running`. Dazu gehören ein Statusline-Addon (Spec S002), ein Installer (Spec S003) und ein Kontext-Wächter, der ab 200k/250k Tokens den Handoff empfehlen bzw. schreiben lässt (Spec S004).
 
 Zielsystem macOS. Windows: nur Abschlusston (PowerShell-Zweig), keine Tabpunkte, kein Companion. Außerhalb des Umfangs: modellabhängige Integration, Desktop-Popups, zusätzliche oder konfigurierbare Sounds, Linux, Remote-Audio-Relay.
 

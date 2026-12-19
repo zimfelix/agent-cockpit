@@ -1,4 +1,4 @@
-# Agent Sound Notifier — Version 1.4
+# Agent Cockpit — Version 1.4
 
 Know when your agent is done, when its chat is getting too long, and learn from its answers.
 
@@ -33,11 +33,33 @@ The answer template ("Strukturiert", for Claude Code, answers in German) puts th
 - 🔺 **Term:** a technical term with a short explanation.
 - 🎯 **Correction:** you used a term imprecisely; this is the right one and the difference.
 - 🔀 **Alternative:** another way to do it, or the trade-off.
-- **Diagrams and tables** replace long explanations:
+- **Diagrams and tables** replace long explanations.
+
+**Example** (translated). You ask: *"What is agent-cockpit? Is it an AI that watches my agent?"*
+
+---
+
+**✅ Short answer**
+
+No. It is a set of **small add-ons** that show you what your coding agent is doing. It makes no model requests of its own.
+
+🎯 **Correction:** "an AI that watches" → a set of 🔺 `hooks` (small scripts Claude Code runs at fixed moments). They react to events; they do not think.
 
 ```text
-you send a prompt ──▶ ⚪ agent works ──▶ 🟡 + 🔔 done ──▶ you read the answer
+you send a prompt ──▶ ⚪ working ──▶ 🟡 + 🔔 your turn
+                                          │
+                        how full is the 🔺 context window?
+                          │               │              │
+                      below 200k      from 200k      from 250k
+                          ▼               ▼              ▼
+                      keep going     🟠 wrap up     🔴 new chat
 ```
+
+🔺 `context window` (everything the agent can see of this chat at once, measured in tokens)
+
+🔀 **Alternative:** you can let Claude Code compact a long chat automatically. That is more convenient, but details get lost; a fresh chat with a handoff keeps what matters.
+
+---
 
 ## Features
 
@@ -62,7 +84,7 @@ Pi: see [Sound](#1--sound) for its extension. Nothing is sent anywhere; no extra
 Tell your coding agent:
 
 ```text
-Install https://github.com/zimfelix/agent-sound-notifier for Claude Code.
+Install https://github.com/zimfelix/agent-cockpit for Claude Code.
 Follow the "Steps for the agent" section in its README.
 ```
 
@@ -70,8 +92,8 @@ Follow the "Steps for the agent" section in its README.
 
 1. **Ask the user** which features to install: `sound`, `statusline`, `style`, `context` (or all four). Describe them with the table above.
 2. **Clone** the repository to a permanent folder — the settings point to it, so do not use a temp folder:
-   - macOS: `git clone https://github.com/zimfelix/agent-sound-notifier ~/agent-sound-notifier`
-   - Windows: `git clone https://github.com/zimfelix/agent-sound-notifier "$env:USERPROFILE\agent-sound-notifier"`
+   - macOS: `git clone https://github.com/zimfelix/agent-cockpit ~/agent-cockpit`
+   - Windows: `git clone https://github.com/zimfelix/agent-cockpit "$env:USERPROFILE\agent-cockpit"`
 3. **Check requirements:**
    - Python 3.9+: macOS `/usr/bin/python3 --version` (ships with the Xcode command line tools); Windows `py -3 --version`. If missing on Windows, ask the user before running `winget install -e --id Python.Python.3.12`.
    - Windows + sound: [Git for Windows](https://git-scm.com/download/win) (Claude Code runs hooks in Git Bash), check with `bash --version`.
@@ -123,17 +145,17 @@ If you prefer to edit `~/.claude/settings.json` (Windows: `%USERPROFILE%\.claude
 {
   "env": { "CLAUDE_CODE_DISABLE_TERMINAL_TITLE": "1" },
   "hooks": {
-    "UserPromptSubmit": [ { "hooks": [ { "type": "command", "command": "\"/path/to/agent-sound-notifier/hooks/claude-notify.sh\" start 2>/dev/null || true", "async": true } ] } ],
-    "Stop": [ { "hooks": [ { "type": "command", "command": "\"/path/to/agent-sound-notifier/hooks/claude-notify.sh\" stop 2>/dev/null || true", "async": true } ] } ],
-    "PreToolUse": [ { "matcher": "AskUserQuestion|ExitPlanMode", "hooks": [ { "type": "command", "command": "\"/path/to/agent-sound-notifier/hooks/claude-notify.sh\" ask 2>/dev/null || true", "async": true } ] } ],
-    "PostToolUse": [ { "matcher": "AskUserQuestion|ExitPlanMode", "hooks": [ { "type": "command", "command": "\"/path/to/agent-sound-notifier/hooks/claude-notify.sh\" start 2>/dev/null || true", "async": true } ] } ]
+    "UserPromptSubmit": [ { "hooks": [ { "type": "command", "command": "\"/path/to/agent-cockpit/hooks/claude-notify.sh\" start 2>/dev/null || true", "async": true } ] } ],
+    "Stop": [ { "hooks": [ { "type": "command", "command": "\"/path/to/agent-cockpit/hooks/claude-notify.sh\" stop 2>/dev/null || true", "async": true } ] } ],
+    "PreToolUse": [ { "matcher": "AskUserQuestion|ExitPlanMode", "hooks": [ { "type": "command", "command": "\"/path/to/agent-cockpit/hooks/claude-notify.sh\" ask 2>/dev/null || true", "async": true } ] } ],
+    "PostToolUse": [ { "matcher": "AskUserQuestion|ExitPlanMode", "hooks": [ { "type": "command", "command": "\"/path/to/agent-cockpit/hooks/claude-notify.sh\" start 2>/dev/null || true", "async": true } ] } ]
   },
-  "statusLine": { "type": "command", "command": "/usr/bin/python3 /path/to/agent-sound-notifier/statusline/statusline.py" },
+  "statusLine": { "type": "command", "command": "/usr/bin/python3 /path/to/agent-cockpit/statusline/statusline.py" },
   "outputStyle": "Strukturiert"
 }
 ```
 
-On Windows keep only `Stop` and `PreToolUse`, prefix the hook commands with `bash` (`bash \"C:/Users/you/agent-sound-notifier/hooks/claude-notify.sh\" stop ...`), drop the `env` entry, and use your Python for the status line (`py -3 C:/Users/you/agent-sound-notifier/statusline/statusline.py`). For the output style, copy `output-style/strukturiert.md` to `~/.claude/output-styles/`.
+On Windows keep only `Stop` and `PreToolUse`, prefix the hook commands with `bash` (`bash \"C:/Users/you/agent-cockpit/hooks/claude-notify.sh\" stop ...`), drop the `env` entry, and use your Python for the status line (`py -3 C:/Users/you/agent-cockpit/statusline/statusline.py`). For the output style, copy `output-style/strukturiert.md` to `~/.claude/output-styles/`.
 
 ## Development
 
