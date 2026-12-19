@@ -1,6 +1,6 @@
 # Agent Sound Notifier — Version 1.4
 
-Know when your agent is done, and when its chat is getting too long.
+Know when your agent is done, when its chat is getting too long, and learn from its answers.
 
 ### ⚪ 🟡 Is it done?
 
@@ -25,6 +25,19 @@ Dots are macOS only; the sound also works on Windows.
 | 🔴 Red, from 250k | Start a new chat. Claude writes the handoff before it begins new work. |
 
 `tok/s` is the speed of the last answer, `Ø` the average of the chat. The handoff comes from the [context guard](#4--context-guard).
+
+### 🎓 Can I learn from the answers?
+
+The answer template ("Strukturiert", for Claude Code, answers in German) puts the result first and explains along the way:
+
+- 🔺 **Term:** a technical term with a short explanation.
+- 🎯 **Correction:** you used a term imprecisely; this is the right one and the difference.
+- 🔀 **Alternative:** another way to do it, or the trade-off.
+- **Diagrams and tables** replace long explanations:
+
+```text
+you send a prompt ──▶ ⚪ agent works ──▶ 🟡 + 🔔 done ──▶ you read the answer
+```
 
 ## Features
 
