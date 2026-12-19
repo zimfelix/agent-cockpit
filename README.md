@@ -1,5 +1,33 @@
 # Agent Sound Notifier — Version 1.4
 
+Know when your agent is done, and when its chat is getting too long.
+
+### ⚪ 🟡 Is it done?
+
+<img src="docs/images/tab-dots.png" width="336" alt="Two terminal tabs: a white dot on a working agent, a yellow dot on a finished one">
+
+- ⚪ **White:** the agent is working.
+- 🟡 **Yellow:** it is finished or has a question. Your turn.
+- 🔔 **Sound:** plays when it turns yellow, so you can do something else meanwhile.
+
+Dots are macOS only; the sound also works on Windows.
+
+### 🧠 Is the chat too long?
+
+<img src="docs/images/status-line.png" width="591" alt="Status line below the prompt with 272k/400k context tokens in red">
+
+`272k/400k` is how full the agent's memory of this chat (the context window) is. Long chats make answers worse, so the number changes colour:
+
+| Context | What to do |
+|---|---|
+| Normal, below 200k | Keep going. |
+| 🟠 Orange, from 200k | Finish the current task. Claude offers a handoff, a summary to paste into a new chat. |
+| 🔴 Red, from 250k | Start a new chat. Claude writes the handoff before it begins new work. |
+
+`tok/s` is the speed of the last answer, `Ø` the average of the chat. The handoff comes from the [context guard](#4--context-guard).
+
+## Features
+
 Small, independent add-ons for coding agents in the terminal. Pick any of the four:
 
 | # | Feature | Agent | What you get | macOS | Windows |
