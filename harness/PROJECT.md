@@ -37,4 +37,6 @@ Offene Nachweise, nur durch den Betreiber prüfbar:
 - Vollständiger Pi-Lauf vom Lifecycle bis Ton und sichtbarer Tabmarkierung im PyCharm-Terminal.
 - Echter Windows-Lauf (Ton über PowerShell); Ton und Tabpunkt in Warp.
 
+Nächstes gewünschtes Thema (offen, Änderungen erst mit Felix abstimmen): Output Style lesbarer machen, `harness/ideas/I001-output-style-lesbarer.md`. Zukunftsidee Lernwebsite: `harness/ideas/I002-lernwebsite.md`.
+
 Nächste autorisierte Aktion: keine offene Produktaufgabe; bei der nächsten Sitzung die Live-Abnahmen mit dem Betreiber durchgehen.
